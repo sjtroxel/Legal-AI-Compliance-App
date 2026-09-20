@@ -1,10 +1,21 @@
 """AppTest smoke tests for the two UI pages — fully offline, API mocked."""
 
 import json
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
 from streamlit.testing.v1 import AppTest
+
+# Absolute, repo-root-anchored page paths. AppTest.from_file resolves a RELATIVE path differently
+# across streamlit versions — against the working directory up to 1.58, against the calling file's
+# directory from 1.64 — which silently turned "src/..." into "tests/src/..." and failed all ten of
+# these in CI while passing locally (2026-09-20, streamlit is unpinned). An absolute path is used
+# as-is on every version, so this cannot drift again.
+_UI = Path(__file__).resolve().parents[1] / "src" / "patchwork_assurance" / "ui"
+MEMO_PAGE = str(_UI / "memo.py")
+CHAT_PAGE = str(_UI / "chat.py")
+APP_PAGE = str(_UI / "app.py")
 
 # ---------------------------------------------------------------------------
 # Shared fixtures
@@ -103,14 +114,14 @@ def _mock_analyze_stream(memo_dict, *, with_agent=True):
 
 
 def test_memo_page_chrome_present():
-    at = AppTest.from_file("src/patchwork_assurance/ui/memo.py").run()
+    at = AppTest.from_file(MEMO_PAGE).run()
     assert not at.exception
     warnings = [w.value for w in at.warning]
     assert any("not legal advice" in w.lower() for w in warnings)
 
 
 def test_memo_page_form_exists():
-    at = AppTest.from_file("src/patchwork_assurance/ui/memo.py").run()
+    at = AppTest.from_file(MEMO_PAGE).run()
     assert not at.exception
     assert len(at.button) == 1
     assert at.button[0].label == "Generate memo"
@@ -120,7 +131,7 @@ def test_memo_page_form_exists():
 
 
 def test_memo_page_renders_memo_on_submit():
-    at = AppTest.from_file("src/patchwork_assurance/ui/memo.py").run()
+    at = AppTest.from_file(MEMO_PAGE).run()
     at.multiselect[0].set_value(["Colorado"])  # nexus
     at.multiselect[1].set_value(["employment"])  # decision domain
     # role + AI-use radios keep their defaults (deployer / "Yes")
@@ -162,7 +173,7 @@ def test_memo_page_draft_notices_render_as_expanders():
             {"kind": "Consumer notice", "jurisdiction": "Colorado", "text": "We use ADMT..."}
         ],
     }
-    at = AppTest.from_file("src/patchwork_assurance/ui/memo.py").run()
+    at = AppTest.from_file(MEMO_PAGE).run()
     at.multiselect[0].set_value(["Colorado"])
     at.multiselect[1].set_value(["employment"])
 
@@ -183,7 +194,7 @@ def test_memo_page_draft_notices_render_as_expanders():
 def test_memo_page_shows_error_when_api_down():
     from patchwork_assurance.ui.client import APIError
 
-    at = AppTest.from_file("src/patchwork_assurance/ui/memo.py").run()
+    at = AppTest.from_file(MEMO_PAGE).run()
     at.multiselect[0].set_value(["Colorado"])  # nexus
     at.multiselect[1].set_value(["employment"])  # decision domain
     # role + AI-use radios keep their defaults (deployer / "Yes")
@@ -207,7 +218,7 @@ def test_memo_page_shows_error_on_terminal_stream_event():
         yield ("agent", json.dumps({"kind": "analyst_start", "model": "claude-sonnet-5"}))
         yield ("error", json.dumps({"detail": "Upstream LLM error: boom"}))
 
-    at = AppTest.from_file("src/patchwork_assurance/ui/memo.py").run()
+    at = AppTest.from_file(MEMO_PAGE).run()
     at.multiselect[0].set_value(["Colorado"])
     at.multiselect[1].set_value(["employment"])
 
@@ -226,25 +237,25 @@ def test_memo_page_shows_error_on_terminal_stream_event():
 
 def test_nav_entry_runs():
     """The st.navigation entry (top nav, renamed pages) loads without error."""
-    at = AppTest.from_file("src/patchwork_assurance/ui/app.py").run()
+    at = AppTest.from_file(APP_PAGE).run()
     assert not at.exception
 
 
 def test_chat_page_chrome_present():
-    at = AppTest.from_file("src/patchwork_assurance/ui/chat.py").run()
+    at = AppTest.from_file(CHAT_PAGE).run()
     assert not at.exception
     warnings = [w.value for w in at.warning]
     assert any("not legal advice" in w.lower() for w in warnings)
 
 
 def test_chat_page_input_exists():
-    at = AppTest.from_file("src/patchwork_assurance/ui/chat.py").run()
+    at = AppTest.from_file(CHAT_PAGE).run()
     assert not at.exception
     assert len(at.chat_input) == 1
 
 
 def test_chat_page_streams_answer_and_shows_sources():
-    at = AppTest.from_file("src/patchwork_assurance/ui/chat.py").run()
+    at = AppTest.from_file(CHAT_PAGE).run()
     at.chat_input[0].set_value("What must a Colorado deployer disclose?")
 
     with patch("patchwork_assurance.ui.client.stream_chat", side_effect=_mock_stream):

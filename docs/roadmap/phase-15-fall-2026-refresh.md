@@ -401,3 +401,33 @@ new tests made it stale on two surfaces at once: the badge (`tests-513 passing`)
 **Not done, deliberately:** the `ct-sb5-pa26-15` status flip (blocked until 2026-10-01) and the four
 tests' worth of adjacent-law records beyond the initial four. Adding a record is a metadata edit with no
 code change, which was the point of the design.
+
+### CI failure after the §9 commit — diagnosed and fixed (2026-09-20)
+
+The push of the §9 work failed CI (run `35528418217`): **10 failures, all in `tests/test_ui_pages.py`**,
+none in code this pass touched. 509 passed, 1 skipped.
+
+**Cause: an unpinned dependency, not the change.** `pyproject.toml` lists `streamlit` with no version.
+The local `.venv` holds **1.58.0**; CI resolved **1.64.0** on its fresh install. `AppTest.from_file()`
+changed how it resolves a **relative** path between those versions — against the working directory up to
+1.58, against the **calling file's directory** from 1.64 — so every `from_file("src/patchwork_assurance/
+ui/...")` in that module became `tests/src/patchwork_assurance/ui/...` and raised `FileNotFoundError`.
+Latent since whenever 1.64 shipped; it surfaced now only because CI fires on
+`paths: [pyproject.toml, src/**, tests/**, eval/**]` and this was the first push in a while to touch them.
+
+**Fix:** the three page paths are now absolute, anchored at the repo root via
+`Path(__file__).resolve().parents[1]`. An absolute path is used as-is on every streamlit version, so the
+resolution change cannot reach these tests again. No production code changed.
+
+**Verified against the version that broke it, not by reasoning about it.** A throwaway venv with
+`streamlit==1.64.0` and the package installed from `pyproject.toml`: `tests/test_ui_pages.py` 10/10, the
+full suite **520 passed / 8 deselected**, `ruff check` and `ruff format --check` both clean — the exact
+three commands CI runs.
+
+**Process lesson, recorded because it cost a red build:** `make lint` + `make test` pass against the
+*local* environment. CI resolves dependencies fresh, so a green local run is not evidence of a green CI
+run whenever a dependency is unpinned. Simulate the fresh install before saying a commit is safe.
+
+**Open, his call:** pin `streamlit` in `pyproject.toml` the way `ruff==0.15.17` was pinned so CI and local
+agree. The fix above makes these tests version-proof on their own, so this is hardening against the *next*
+drift, not a requirement for this one.
