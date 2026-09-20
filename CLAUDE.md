@@ -31,6 +31,9 @@ Python stack. It is an **educational / portfolio tool, not legal advice** (see b
 
 ## Where to look
 
+- **`docs/FALL_2026_REFRESH.md` — the active handoff brief (added 2026-09-20). Read it first in any
+  session that resumes work here.** `make orient` prints its START HERE block along with git, corpus
+  and radar state; the global `/orient` skill delegates to that target.
 - `docs/ROADMAP.md` — strategy, architecture (§4), the phase spine (§6), cost model, decision history.
 - `docs/roadmap/phase-N-*.md` — the intended design for each phase.
 - `docs/roadmap/phase-N-*-IMPLEMENTATION.md` — the as-built steps; written **when a phase begins**, not

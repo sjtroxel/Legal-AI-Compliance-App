@@ -1,6 +1,6 @@
 VENV := .venv
 
-.PHONY: install dev test lint eval eval-judge eval-dryrun eval-smoke sweep-knobs mcp pause resume
+.PHONY: install dev test lint eval eval-judge eval-dryrun eval-smoke sweep-knobs mcp pause resume orient
 
 install:
 	python -m venv $(VENV)
@@ -81,3 +81,8 @@ resume:  ## bring Patchwork back online (cold redeploy, ~1-3 min)
 # Phase 8 knob sweep — re-tune top_k / chunk size / embedding model (free, offline).
 sweep-knobs:
 	$(VENV)/bin/python -m eval.sweep_knobs
+
+# Session orientation. The global /orient skill delegates to this target when it exists,
+# so this is what a cold session sees in this repo. Reads only, no network, free.
+orient:  ## print session orientation: git state, the handoff brief, corpus/radar state, memory pointers
+	./bin/orient.sh
