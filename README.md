@@ -7,7 +7,7 @@
 <br>
 
 [![CI](https://github.com/sjtroxel/Patchwork-Assurance/actions/workflows/ci.yml/badge.svg)](https://github.com/sjtroxel/Patchwork-Assurance/actions/workflows/ci.yml)
-[![tests](https://img.shields.io/badge/tests-513%20passing-2f6f5f?style=flat-square)](tests/)
+[![tests](https://img.shields.io/badge/tests-520%20passing-2f6f5f?style=flat-square)](tests/)
 [![python](https://img.shields.io/badge/python-3.12+-2f4b5e?style=flat-square&logo=python&logoColor=white)](pyproject.toml)
 [![corpus](https://img.shields.io/badge/corpus-12%20laws%20%C2%B7%207%20jurisdictions-21304c?style=flat-square)](#the-corpus)
 [![license](https://img.shields.io/badge/license-all%20rights%20reserved-7c2f3b?style=flat-square)](LICENSE)
@@ -210,7 +210,7 @@ Python end to end, on purpose (a deliberate GitHub signal — no JS/TS frontend)
 - A **tiered Claude split** for generation: Haiku for chat (fast, cheap, unlimited), Sonnet for the
   per-law memo analysts, and Opus as the reviewer that hedges and prunes the assembled memo. The
   multi-agent memo pipeline is the shipped default; a single-pass pipeline remains selectable.
-- `src/` layout, one installable package. Quality gates are **`ruff`** and **`pytest`** (513 tests),
+- `src/` layout, one installable package. Quality gates are **`ruff`** and **`pytest`** (520 tests),
   run locally via `pre-commit` and in CI.
 
 ## Run it locally

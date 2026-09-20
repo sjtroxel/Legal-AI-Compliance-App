@@ -8,6 +8,7 @@ hedged (never guaranteeing) summary language, and HTML-escaping of untrusted mod
 from datetime import date
 
 from patchwork_assurance.core.contracts import (
+    AdjacentLaw,
     ComplianceMemo,
     DeadlineItem,
     DraftNotice,
@@ -151,4 +152,40 @@ def test_memo_to_html_omits_empty_sections():
     assert "Draft Notice Language" not in html
     assert "III. Deadlines" not in html
     assert "Your Next Steps" not in html
+    assert "Adjacent Laws Not Covered Here" not in html
     assert "I. Laws Considered" in html  # always present
+
+
+# ---- Phase 15: the adjacent-law block (tracker §7.10) ----
+def test_adjacent_law_block_is_framed_as_a_pointer_not_an_analysis():
+    """It must say plainly that these laws are outside the corpus and un-analyzed, and must not
+    assert what they require — the §7.10 clause-3 boundary, and the not-legal-advice rule."""
+    memo = _memo()
+    memo.adjacent_laws = [
+        AdjacentLaw(
+            name="Illinois BIPA",
+            citation="740 ILCS 14",
+            why="Biometric identifiers are regulated separately in Illinois.",
+            triggered_by=["IL AIVIA"],
+        )
+    ]
+    html = memo_to_html(memo)
+    assert "V. Adjacent Laws Not Covered Here" in html
+    assert "not in this tool&#x27;s corpus" in html or "not in this tool's corpus" in html
+    assert "not been analyzed" in html
+    assert "licensed attorney" in html
+    assert "740 ILCS 14" in html
+    assert "Raised by: IL AIVIA" in html
+    low = html.lower()
+    for word in _PROHIBITED:
+        assert word not in low.split("v. adjacent laws not covered here")[-1]
+
+
+def test_adjacent_law_block_escapes_untrusted_text():
+    memo = _memo()
+    memo.adjacent_laws = [
+        AdjacentLaw(name="<script>x</script>", citation="c", why="w", triggered_by=[])
+    ]
+    html = memo_to_html(memo)
+    assert "<script>x</script>" not in html
+    assert "&lt;script&gt;" in html

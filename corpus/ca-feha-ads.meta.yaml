@@ -26,6 +26,11 @@ key_obligations:
   - { section: "2 CCR 11009(f)", label: "Unlawful use: prohibits using an ADS or selection criteria (qualification standard, employment test, or proxy) that discriminates against applicants/employees on a protected basis; anti-bias testing evidence (or its absence) is relevant to the claim/defense" }
   - { section: "2 CCR 11013(c)", label: "Recordkeeping: extends required record retention to four years and expressly includes selection criteria and automated-decision-system data" }
   - { section: "2 CCR 11016 / 11017", label: "Medical inquiry: an ADS assessment (test, question, or puzzle/game) that elicits information about a disability may constitute an unlawful medical or disability-related inquiry" }
+related_laws:
+  - name: "California AI auditor registration (AB 1405)"
+    citation: "Cal. Gov. Code § 11549.80 et seq. (AB 1405, ch. 178, Stats. 2026)"
+    why: "California has created a registration regime for people who perform AI compliance audits, phasing in by 2029-01-01. If a step here is addressed with a third-party audit, that regime may bear on who is permitted to perform it."
+    retrieved_on: 2026-09-20
 source_url: "https://calcivilrights.ca.gov/wp-content/uploads/sites/32/2025/03/Attachment-B-Final-Unmodified-Text-of-Proposed-Employment-Regulations-Regarding-Automated-Decision-Systems.pdf"
 source_page: "https://calcivilrights.ca.gov/2025/06/30/civil-rights-council-secures-approval-for-regulations-to-protect-against-employment-discrimination-related-to-artificial-intelligence/"
 retrieved_on: 2026-06-26

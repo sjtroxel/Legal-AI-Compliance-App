@@ -9,7 +9,7 @@ status: enacted
 signed_date: 2026-05-27
 effective_dates:
   - { date: 2026-07-01, applies_to: "Sec. 17 ('artificial intelligence' definition; Connecticut AI Academy)" }
-  - { date: 2026-10-01, applies_to: "employment provisions (Sec. 7-14), generative AI provenance (Sec. 15), and frontier model safety (Sec. 2)" }
+  - { date: 2026-10-01, applies_to: "subscription-based AI provider consumer disclosure (Sec. 1), frontier model safety (Sec. 2), employment provisions (Sec. 7-14; Sec. 13-14 carry the date in their body text, not their headings), and generative AI provenance (Sec. 15)" }
   - { date: 2027-01-01, applies_to: "AI companion provisions (Sec. 4-6)" }
   - { date: 2027-10-01, applies_to: "deployer pre-decision written-notice obligation: applies to AERDT deployed on or after this date (Sec. 10)" }
 operative_standard: 'AERDT = technology whose output "is a substantial factor used to make or materially influence an employment-related decision". "Substantial factor" = a factor that "meaningfully alters the outcome of an employment-related decision"'

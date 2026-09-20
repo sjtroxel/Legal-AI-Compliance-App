@@ -63,8 +63,10 @@ def rules_route(question: str) -> Route:
 # --- agentic router (the learning rep) --------------------------------------------------------------
 
 _AGENTIC_SYSTEM = (
-    "You answer questions about US state AI-regulation statutes (Colorado SB 26-189, Connecticut SB 5) "
-    "for an educational tool — not legal advice. You have two tools: use `search_corpus` for questions "
+    "You answer questions about the US state AI-regulation statutes this tool's corpus holds — not "
+    "legal advice, and never a law you only know from training. The corpus spans several states and "
+    "grows; do not assume which laws it holds, and do not name one the tools have not returned. "
+    "You have two tools: use `search_corpus` for questions "
     "about what a statute says or requires (passage retrieval), and `query_metadata` for factual "
     "look-ups (effective dates, cure period, enforcement authority, scope). Call a tool before "
     "answering; ground every claim in what the tools return and cite the statute section. If the tools "
@@ -75,13 +77,19 @@ _SEARCH_CORPUS = {
     "name": "search_corpus",
     "description": (
         "Search the statute corpus for passages relevant to a question. Optionally filter by "
-        "jurisdiction ('Colorado' or 'Connecticut')."
+        "jurisdiction, using a jurisdiction name exactly as the corpus spells it."
     ),
     "input_schema": {
         "type": "object",
         "properties": {
             "query": {"type": "string", "description": "What to search for."},
-            "jurisdiction": {"type": "string", "description": "Optional: Colorado or Connecticut."},
+            "jurisdiction": {
+                "type": "string",
+                "description": (
+                    "Optional jurisdiction filter, spelled as the corpus does (e.g. 'Colorado', "
+                    "'New York City'). Omit it to search the whole corpus."
+                ),
+            },
         },
         "required": ["query"],
     },

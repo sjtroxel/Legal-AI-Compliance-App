@@ -176,3 +176,19 @@ def test_query_routed_conceptual_matches_filtered():
     routed = retriever.query("Does my tool need notices?", None, k=2, mode="routed")
     filtered = retriever.query("Does my tool need notices?", None, k=2, mode="filtered")
     assert [c.citation for c in routed] == [c.citation for c in filtered]
+
+
+def test_agentic_prompt_and_tool_schemas_name_no_specific_jurisdiction():
+    """Phase 15: the agentic prompt used to hardcode 'Colorado SB 26-189, Connecticut SB 5' and offer
+    only those two as the jurisdiction filter — a 2-law artifact in a 12-law, 7-jurisdiction corpus,
+    and a steer toward laws the corpus no longer limits itself to. Retrieval is generic over N statutes
+    (architecture invariant 2) and the prompt must be too: the corpus names come from the tools."""
+    from patchwork_assurance.core.router import _AGENTIC_SYSTEM, _SEARCH_CORPUS
+
+    schema_text = str(_SEARCH_CORPUS)
+    for law in ("SB 26-189", "SB 5"):
+        assert law not in _AGENTIC_SYSTEM
+    # A jurisdiction may appear only as a spelling example, never as the closed set of options.
+    assert "Colorado or Connecticut" not in _AGENTIC_SYSTEM
+    assert "Colorado or Connecticut" not in schema_text
+    assert "'Colorado' or 'Connecticut'" not in schema_text

@@ -93,6 +93,7 @@ model in `core/`. A malformed or incomplete record fails loudly at load time (Ph
 | `cure_period` | str \| null | yes | description or `null` if none |
 | `private_right_of_action` | bool | yes | |
 | `key_obligations` | list[{section, label}] | no | section map, for memo grounding |
+| `related_laws` | list[{name, citation, why, retrieved_on}] | no | adjacent laws deliberately OUT of the corpus that this law's fact pattern touches (tracker §7.10). Human-authored, never model-generated; rendered as a fixed pointer, never an analysis. Added Phase 15. |
 | `source_url` | str (url) | yes | official text |
 | `source_page` | str (url) | no | landing/status page |
 | `retrieved_on` | date | yes | provenance date |
@@ -294,10 +295,17 @@ class DeadlineItem(BaseModel):
     what: str
     law: str
 
+class AdjacentLaw(BaseModel):          # Phase 15; from LawMetadata.related_laws, never the LLM
+    name: str
+    citation: str
+    why: str
+    triggered_by: list[str] = []       # short_names of the in-scope laws that raised it
+
 class ComplianceMemo(BaseModel):
     per_law: list[LawFinding]
     draft_notices: list[DraftNotice] = []
     deadline_checklist: list[DeadlineItem] = []   # set deterministically from metadata (4.6); not LLM
+    adjacent_laws: list[AdjacentLaw] = []         # ditto, from related_laws (Phase 15); not LLM
     next_steps: list[str] = []                    # condensed, hedged orientation; templated, not LLM (4.6)
     disclaimer: str    # always the canonical not-legal-advice line from core/prompts.py
     generated_on: str | None = None   # ISO date; set deterministically in generate_memo (11), not LLM

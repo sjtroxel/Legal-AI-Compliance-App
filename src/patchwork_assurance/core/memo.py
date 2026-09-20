@@ -3,6 +3,7 @@ from datetime import date
 
 from patchwork_assurance.config import settings
 from patchwork_assurance.core.contracts import (
+    AdjacentLaw,
     ComplianceMemo,
     DeadlineItem,
     Msg,
@@ -218,6 +219,7 @@ def _apply_deterministic_overlays(
     memo.corpus_as_of = max(retrieved).isoformat() if retrieved else None
     if laws_by_id:
         memo.deadline_checklist = _deadlines(scope, laws_by_id)
+        memo.adjacent_laws = _adjacent_laws(scope, laws_by_id)
     memo.next_steps = _next_steps(situation, scope, laws_by_id)
 
 
@@ -245,6 +247,36 @@ def _deadlines(scope: list[ScopeResult], laws_by_id: dict[str, LawMetadata]) -> 
             )
     items.sort(key=lambda d: d.date)
     return items
+
+
+def _adjacent_laws(
+    scope: list[ScopeResult], laws_by_id: dict[str, LawMetadata]
+) -> list[AdjacentLaw]:
+    """Adjacent, out-of-corpus laws the in-scope laws touch (tracker §7.10), straight from
+    human-authored metadata. Deterministic like _deadlines and for the same reason: the prompts forbid
+    the model from naming a law outside the retrieved excerpts, so a pointer the model wrote would be
+    ungrounded by construction. Deduplicated on citation, because two held laws can touch the same
+    adjacent one (both California regimes touch AB 1405), and sorted so output is stable."""
+    by_citation: dict[str, AdjacentLaw] = {}
+    for s in scope:
+        if s.in_scope not in _IN_SCOPE:
+            continue
+        law = laws_by_id.get(s.law_id)
+        if not law:
+            continue
+        # getattr-guarded so fixtures built with model_construct (no related_laws) degrade to none.
+        for rel in getattr(law, "related_laws", None) or []:
+            existing = by_citation.get(rel.citation)
+            if existing is None:
+                by_citation[rel.citation] = AdjacentLaw(
+                    name=rel.name,
+                    citation=rel.citation,
+                    why=rel.why,
+                    triggered_by=[s.short_name],
+                )
+            elif s.short_name not in existing.triggered_by:
+                existing.triggered_by.append(s.short_name)
+    return sorted(by_citation.values(), key=lambda a: a.citation)
 
 
 def _next_steps(

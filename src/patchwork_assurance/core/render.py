@@ -170,6 +170,28 @@ def memo_to_html(
         if memo.deadline_checklist
         else ""
     )
+    adjacent = "".join(
+        f"<li><span class='adjname'>{_esc(a.name)}</span> "
+        f"<span class='adjcite'>{_esc(a.citation)}</span><br>{_esc(a.why)}"
+        + (
+            f"<br><span class='adjfrom'>Raised by: {_esc(', '.join(a.triggered_by))}</span>"
+            if a.triggered_by
+            else ""
+        )
+        + "</li>"
+        for a in memo.adjacent_laws
+    )
+    # Deliberately framed as a pointer, never an analysis (tracker §7.10 clause 3): it says such a law
+    # exists and may bear on the situation, and stops there.
+    adjacent_section = (
+        "<h2 class='sec'>V. Adjacent Laws Not Covered Here</h2>"
+        "<p class='steplede'>These laws are <strong>not in this tool's corpus</strong> and have "
+        "<strong>not been analyzed</strong>. They are listed only because the situation above commonly "
+        "touches them. Whether any applies to you is a question for a licensed attorney.</p>"
+        f"<ul class='adjacent'>{adjacent}</ul>"
+        if memo.adjacent_laws
+        else ""
+    )
     steps_section = (
         "<h2 class='sec'>IV. Your Next Steps</h2>"
         "<p class='steplede'>General orientation, not a compliance plan. Consult a licensed "
@@ -227,6 +249,11 @@ table.dl td {{ border-bottom: 1px solid #e3d8c3; padding: .35rem .5rem; vertical
 table.dl td.dt {{ font-weight: 600; white-space: nowrap; color: #2f4b5e; }}
 .steplede {{ font-size: 9pt; color: #6b6256; margin: .2rem 0 .4rem; }}
 ol.steps {{ margin: .2rem 0 0 1.1rem; }} ol.steps li {{ margin: 0 0 .35rem; }}
+ul.adjacent {{ margin: .2rem 0 0 1.1rem; font-size: 9.5pt; }}
+ul.adjacent li {{ margin: 0 0 .45rem; }}
+.adjname {{ font-weight: 600; }}
+.adjcite {{ color: #2f4b5e; }}
+.adjfrom {{ font-size: 8.5pt; color: #6b6256; }}
 .discfoot {{ margin-top: 1.6rem; border-top: 1px solid #d9cdb8; padding-top: .6rem; font-size: 8.5pt;
   color: #6b6256; }}
 """
@@ -244,5 +271,6 @@ does not certify compliance and is not a guarantee. {disc}</div>
 {notices_section}
 {deadlines_section}
 {steps_section}
+{adjacent_section}
 <div class='discfoot'><strong>Reminder — not legal advice.</strong> {disc}</div>
 </body></html>"""

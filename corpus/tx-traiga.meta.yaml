@@ -27,6 +27,11 @@ key_obligations:
   - { section: "Tex. Bus. & Com. Code § 552.101", label: "Enforcement: AG has exclusive authority; there is NO private right of action" }
   - { section: "Tex. Bus. & Com. Code § 552.104", label: "Notice and 60-day cure before any AG action; cure plus a written cured-statement bars suit" }
   - { section: "Tex. Bus. & Com. Code § 552.105", label: "Civil penalties and injunction; rebuttable presumption of reasonable care; NIST AI-RMF safe harbor for substantial compliance" }
+related_laws:
+  - name: "Texas Capture or Use of Biometric Identifier Act (CUBI)"
+    citation: "Tex. Bus. & Com. Code § 503.001"
+    why: "Texas separately regulates the capture and use of biometric identifiers under a tech-neutral statute. TRAIGA amended it, but this corpus carries Subtitle D (§§ 551-554) and CUBI sits in Chapter 503, outside that range."
+    retrieved_on: 2026-09-20
 source_url: "https://statutes.capitol.texas.gov/Docs/BC/pdf/BC.552.pdf"
 source_page: "https://capitol.texas.gov/BillLookup/History.aspx?LegSess=89R&Bill=HB149"
 retrieved_on: 2026-07-03

@@ -27,6 +27,11 @@ key_obligations:
   - { section: "11 CCR 7220", label: "Pre-use notice: provide consumers a Pre-use Notice describing the ADMT use and their rights to opt out of and access the ADMT" }
   - { section: "11 CCR 7221", label: "Opt-out: provide consumers the ability to opt out of ADMT used to make a significant decision, subject to enumerated exceptions" }
   - { section: "11 CCR 7222", label: "Access: on request, give the consumer plain-language information about the ADMT's purpose, its output, and how the output was used to make the significant decision" }
+related_laws:
+  - name: "California AI auditor registration (AB 1405)"
+    citation: "Cal. Gov. Code § 11549.80 et seq. (AB 1405, ch. 178, Stats. 2026)"
+    why: "California has created a registration regime for people who perform AI compliance audits, phasing in by 2029-01-01. If a step here is addressed with a third-party audit, that regime may bear on who is permitted to perform it."
+    retrieved_on: 2026-09-20
 source_url: "https://cppa.ca.gov/regulations/pdf/ccpa_updates_cyber_risk_admt_appr_text.pdf"
 source_page: "https://cppa.ca.gov/regulations/ccpa_updates.html"
 retrieved_on: 2026-06-26

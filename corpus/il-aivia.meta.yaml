@@ -25,6 +25,11 @@ key_obligations:
   - { section: "820 ILCS 42/10", label: "Sharing limited: employer may not share applicant videos except with persons whose expertise or technology is necessary to evaluate the applicant's fitness for a position" }
   - { section: "820 ILCS 42/15", label: "Destruction on request: within 30 days after an applicant's request, delete the applicant's video interviews and instruct any other recipients to delete them, including all electronically generated backup copies" }
   - { section: "820 ILCS 42/20", label: "Demographic-data reporting (applies ONLY where the employer relies SOLELY on AI analysis of a video interview to decide on an in-person interview): collect and annually report race/ethnicity of applicants advanced/not advanced and hired to DCEO by December 31; DCEO analyzes and reports to Governor/General Assembly by July 1 whether the data shows racial bias" }
+related_laws:
+  - name: "Illinois Biometric Information Privacy Act (BIPA)"
+    citation: "740 ILCS 14"
+    why: "Illinois separately regulates the collection and use of biometric identifiers under a tech-neutral consent statute. AI analysis of a recorded interview can involve face or voice data, so that statute may sit alongside this one on the same facts."
+    retrieved_on: 2026-09-20
 source_url: "https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=4015&ChapterID=68"
 source_page: "https://www.ilga.gov/Legislation/publicacts/view/101-0260"
 retrieved_on: 2026-07-03

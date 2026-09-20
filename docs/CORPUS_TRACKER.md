@@ -12,8 +12,10 @@ curation discipline (ROADMAP §6, project memory) is: add laws governing AI in c
 each honestly scoped, sourced from **primary statute text** at ingest, and explicitly decline the rest.
 Never imply the corpus is exhaustive.
 
-- **Last landscape research:** 2026-06-25 — web-research pass (law-firm + official sources; see §6).
-  Replaces the original brainstorm-only seed. **These rows are landscape research, still NOT the primary
+- **Last landscape research:** 2026-09-20 — Phase 15 fall refresh: radar sweep + web pass, both recorded
+  at §7.9 (zero corpus adds). The 2026-06-25 web-research pass that seeded §6 remains the last *full*
+  landscape build (it replaced the original brainstorm-only seed); §7.9 is a two-month catch-up on top of
+  it. **These rows are landscape research, still NOT the primary
   statutory text** — verify against the official text at ingest (corpus discipline). The landscape moves
   fast; re-run the pass periodically.
 - **Maintained by:** human-gated. When the Phase 9 ingestion agent proposes a corpus addition, it shows
@@ -50,7 +52,7 @@ intent-based — verified against primary text 2026-07-03.)
 
 | Jurisdiction | Law (citation) | Domain / scope | Operative term | Effective | Status | corpus law_id | Notes |
 |---|---|---|---|---|---|---|---|
-| Colorado | SB 26-189 (ADMT) | Consequential decisions, multi-domain (education, employment, housing, financial, insurance, health, gov services) | "materially influence" | Substantive obligations **Jan 1 2027** | **IN CORPUS** | `co-sb26-189` | Signed May 14 2026; repeal-and-replace of SB 24-205. Pre-use notices, 30-day adverse-outcome explanations, human review, developer docs; 60-day cure; AG-exclusive enforcement. Corpus matches. |
+| Colorado | SB 26-189 (ADMT) | Consequential decisions, multi-domain (education, employment, housing, financial, insurance, health, gov services) | "materially influence" | Substantive obligations **Jan 1 2027** | **IN CORPUS** | `co-sb26-189` | Signed May 14 2026; repeal-and-replace of SB 24-205. Pre-use notices, 30-day adverse-outcome explanations, human review, developer docs; 60-day cure; AG-exclusive enforcement. Corpus matches. **AG rulemaking is under way, not merely authorized (noted 2026-09-20):** the Department of Law filed proposed ADMT rules (implementing this act and HB 26-1263) with the Secretary of State on **2026-08-11**; priority comments closed 2026-09-04, interim revisions were due 2026-09-23, and the comment window runs to **2026-10-26** (https://coag.gov/ai/). These are **draft rules, not law** — nothing here is ingested from them, and the statute text is unaffected. Re-check at the close of the comment window. |
 | Connecticut | SB 5 / PA 26-15 (AERDT) | Employment | "substantial factor" | Phasing **Oct 1 2026 → Oct 1 2027** | **IN CORPUS** | `ct-sb5-pa26-15` | Amends CT Fair Employment Practices Act; ADT is not a defense to a discrimination claim. Broader-scope memo note handled (Fork D). |
 | Illinois | HB 3773 / PA 103-0804 (amends IL Human Rights Act, 775 ILCS 5/2-101 + 5/2-102) | Employment | effect-based ("AI use that has the effect of subjecting employees to discrimination") | **Jan 1 2026** (all provisions — no phase-in split; verified against official text) | **IN CORPUS** | `il-hb3773` | Added 2026-06-25 (Phase 9 Batch 0, by hand). Official source = clean machine-readable HTML at ilga.gov (no OCR needed). AIVIA (2020 AI Video Interview Act — notice + consent + retention for video-interview AI analysis) is IL's *second* law — see the candidate row below. |
 | Illinois (2nd law) | **AI Video Interview Act (AIVIA), 820 ILCS 42** | Employment — AI analysis of applicant **video interviews** | notice + consent + retention (mechanism, not a discrimination trigger) | In force since **Jan 1 2020** (§ 20 added Jan 1 2022; stable, no pending rulemaking) | **IN CORPUS** | `il-aivia` | Added 2026-07-03 by hand from primary text (ilga.gov clean HTML; text pasted by sjtroxel after the .asp page 403-blocked bot fetchers). Five sections: § 1 short title, § 5 notice/explanation/consent (may not evaluate a non-consenting applicant), § 10 sharing limited, § 15 delete on request within 30 days (incl. downstream recipients + backups), § 20 annual race/ethnicity reporting to DCEO where the employer relies SOLELY on AI video analysis to grant in-person interviews. A DIFFERENT mechanism than HB 3773 — do not harmonize; this is notice/consent/retention, not effect-based discrimination. Scope-gate footprint (Illinois/employment/deployer) is identical to HB 3773, so its deterministic verdict tracks HB 3773 in every gold case; the narrower video-interview trigger lives in the memo prose, not the gate. The Act names no enforcement agency or penalty. Two code seams touched (same per-jurisdiction citation-format seam as TRAIGA): `chunk.py` + `grounding.py` IL patterns made hyphen-optional so `820 ILCS 42/5` parses alongside `775 ILCS 5/2-102`. Source: https://www.ilga.gov/legislation/ilcs/ilcs3.asp?ActID=4015&ChapterID=68 |
@@ -237,6 +239,9 @@ Two structural flavors are both IN (and are never harmonized — `.claude/rules/
   decide to expand there.
 - **Tech-neutral** law that only mentions AI in passing.
 
+*(The rubric continues at **§7.10**, which governs adjacent non-AI laws that a covered fact pattern
+triggers. An OUT call under §7.3 may still warrant a §7.10 pointer.)*
+
 ### 7.4 Deepen before broaden (standing rule, §4)
 Between two equally in-scope candidates, prefer the one that **completes a state already covered** (e.g., a
 privacy opt-out for a state whose employment law we already hold) over one that opens a brand-new
@@ -324,3 +329,107 @@ does not re-chase either bill. §7.4 is not reached.
 "CI-unreachable" diagnosis that disabled the weekly `schedule:` cron in `.github/workflows/radar.yml` was
 wrong, and this clean run was the gate for re-enabling it. Re-enable is a live option; the sweep must stay at
 most once-daily either way (Open States free tier = 250 requests/day; a full sweep costs ~85–150).
+
+### 7.9 Triage decisions — third Open States sweep + supplementary web pass (2026-09-20)
+
+The Phase 15 fall-refresh pass. Two nets, deliberately: the radar sweep, and a web pass run at his
+instruction because the radar is a title-match + enacted-status filter and is precision-favoring by design.
+It cannot see a law whose title omits "artificial intelligence", and it cannot see a bill that has passed a
+legislature but is not yet signed. §7.6 set the cross-check precedent; this formalizes it.
+
+**Sweep:** `RADAR_SOURCE=openstates RADAR_ACTION_SINCE=2026-07-01`, local, one run.
+**Exit 0 — 6 NEW / 0 changed / 0 errors**, empty stderr, about five minutes at the 6.5s pacing.
+Three of the six re-surfaced from earlier batches, as expected with no local `.radar_store.json`
+(§7.8). **Their calls stand and are not re-argued:** GA SB 444 (§7.5/§7.6), HI HB 2137 and HI SB 3001
+(§7.8).
+
+**Three genuinely new, all California, all signed. All OUT; zero corpus adds.**
+
+| Bill | Call | Why |
+|---|---|---|
+| CA AB 1405 — AI: auditors: registration (Ch. 178, approved 2026-09-09) | OUT (noted below) | §7.2.2. Establishes an **AI Auditor Registry** at the Government Operations Agency by 2029-01-01, bars unregistered persons from offering or conducting a "covered AI audit" from that date, and imposes independence/objectivity/recordkeeping standards plus a public database. Real duty structure, but it binds **auditors of AI**, not AI used in a decision about a person. No one's job, housing, credit, insurance, healthcare or education turns on it. |
+| CA AB 1651 — State Bar of California: AI (Ch. 116, chaptered 2026-08-22) | OUT | §7.3 government-use / professional licensure. Adds Bus. & Prof. Code § 6060.15, in the attorney-admission series. **Bill text not read** — the call rests on the title and code placement; revisit if it is ever cited at us. |
+| CA AB 2504 — Community colleges: AI: pilot program (Ch. 305, chaptered 2026-09-18) | OUT | §7.3 government program with no private duty structure; adds and repeals an Education Code article. **Bill text not read.** |
+
+**AB 1405 gets a note rather than a silent OUT.** It is the first state regime for the AI-audit profession,
+and the corpus holds two laws that depend on independent audits: NYC LL144's bias audit and the CA FEHA ADS
+regulations. From 2029-01-01, a California business correctly told "an independent bias audit is required"
+also needs an auditor who is registered — a downstream compliance fact no memo can currently reach. This is
+the **third instance** of the gap flagged as PENDING at §7.7 (IL BIPA, TX CUBI, now AB 1405), and it is what
+moved the rubric amendment at §7.10 from pending to adopted.
+
+**Web pass — the four leads carried in from 2026-09-10 all resolve OUT, and none falls in the Aug-Sept
+window:** IL SB 315 (AI Safety Measures Act, signed 2026-07-06) is §7.3 frontier-model safety, same bucket
+as NY RAISE; WA HB 1170 (signed 2026-03-24) is §7.3 synthetic-media provenance; WA HB 2225 (signed
+2026-03-24) is §7.3 chatbot/companion; GA SB 540 (enacted 2026-05-11) is §7.3 chatbot/companion plus child
+safety.
+
+**The find the radar could not structurally make — CA SB 947, "No Robo Bosses Act of 2026." WATCH ITEM,
+not a candidate today.** Verified on leginfo: passed the legislature 2026-08-31, **enrolled and presented
+to the Governor 2026-09-09; no gubernatorial action as of 2026-09-20**. It would bar employers from relying
+*solely* on an automated decision system to discipline or terminate a worker, require human oversight and
+independent verification where an ADS assists, ban predictive employee profiling, and require plain-language
+post-use notice. Effective 2027-07-01 if signed. Its 2025 predecessor, SB 7, was **vetoed** in October 2025
+for overbreadth.
+
+- It clears §7.2.1, §7.2.2 and §7.2.3 cleanly, and §7.4 *favors* it: California is already a covered
+  jurisdiction, so it deepens rather than broadens.
+- It fails **§7.2.4 (enacted)** and therefore cannot be ingested. The status floor is working as designed.
+- **Trigger, set 2026-09-20:** if the Governor signs by his **2026-09-30** deadline, SB 947 becomes the
+  strongest IN candidate on the board and ingest is a separate small job under `add-a-jurisdiction`. If he
+  vetoes, record the veto here and close it out. **Do not pre-stage a corpus file from enrolled text** —
+  enacted-only is the discipline, and SB 7 is the cautionary case.
+
+**Also surfaced, all failing the status floor or the thesis; recorded so they are not re-chased:** NY AI
+Labor Information Act (S.8706B/A.9581B, passed June 2026, awaiting the Governor — an aggregate *reporting*
+duty about workforce effects, not a decision duty about an individual, so it fails §7.2.2 even if signed);
+NJ S4279 (ADS disparate impact in lending/tenant screening, introduced 2026-05-14 only — NJ is already
+covered by 13:16; watch it); NY tenant-screening AI disclosure rules (proposed); CO HB 26-1263 (chatbot
+safety, §7.3). Three other California bills are enrolled and awaiting signature by 2026-09-30 and all read
+OUT on their face, none verified against bill text: SB 1000 (AI Transparency Act amendment — provenance),
+SB 903 (AI in mental-health services — sector-specific healthcare), SB 813 (third-party AI safety
+assessment bodies — frontier/safety).
+
+**Not legislation, but the real Aug-Sept movement on a law already held:** the Colorado Department of Law
+filed proposed **ADMT rules implementing SB 26-189** (and HB 26-1263) with the Secretary of State on
+**2026-08-11**; priority comments closed 2026-09-04, interim revisions were due 2026-09-23, and the comment
+window runs to **2026-10-26** (coag.gov). The corpus hedges that AG rulemaking is pending, which is now
+*understated* rather than wrong. Draft rules are not law, so this is not a corpus add; the wording update
+was offered and **declined this pass** (his call, 2026-09-20). Also: the Texas AG stood up a Consumer AI
+Rights complaint portal required by 2026-09-01 — enforcement infrastructure, not a corpus change.
+
+**Bottom line: zero corpus adds, and no enacted state law inside the thesis in the August-September window.**
+The movement was California's enrollment queue and Colorado's rulemaking. The corpus's core thesis coverage
+is unchanged and current.
+
+### 7.10 Rubric amendment — adjacent non-AI laws a fact pattern triggers (adopted 2026-09-20)
+
+Flagged PENDING at §7.7 with two instances (IL BIPA, TX CUBI). A third arrived at §7.9 (CA AB 1405).
+Adopted here as a standing clause of the rubric, which now reads §7.1-§7.4 **plus this section**.
+
+**The problem.** Some laws are reliably *triggered by* a fact pattern the corpus already covers, yet are
+correctly OUT of the corpus: IL BIPA for the in-corpus AIVIA video-interview case, TX CUBI for Texas
+biometrics, CA AB 1405 for anyone told they need an independent bias audit in California. Each fails
+§7.2.1 (tech-neutral, or not a decision about an individual). Carrying them would dissolve the thesis. But
+a memo that never mentions them is quietly incomplete on the user's actual situation.
+
+**The clause.** An adjacent law of this kind is **never a corpus candidate** — §7.2 is unchanged and
+applies as written. Where a held law's fact pattern predictably triggers one, it is recorded as
+**human-authored metadata on the held law** and surfaced as a fixed, system-rendered note, subject to all
+of the following:
+
+1. **Never model-generated.** The memo and chat prompts forbid naming any law not in the provided facts
+   and excerpts, and forbid claiming what a jurisdiction has or has not enacted, because training data goes
+   stale. That guard is correct and is **not** relaxed by this clause. An adjacent-law note that the model
+   writes from memory is exactly the failure the guard prevents.
+2. **Human-authored and human-gated**, like every other corpus record. It carries a citation and a
+   retrieved-on date.
+3. **Framed as a pointer, not an analysis.** It says such a law exists and may bear on the situation, and
+   directs the reader to a licensed attorney. It never states what the adjacent law requires, never
+   applies it to the user's facts, and never implies the tool has analyzed it. The
+   `.claude/rules/legal-content.md` permitted/prohibited language governs it unchanged.
+4. **Explicitly labeled as outside the corpus**, so a reader cannot mistake it for a law the tool actually
+   holds and can cite.
+
+**Status:** the clause is adopted; the mechanism that renders it is not built. See the Phase 15 scope doc
+for the implementation options and the open decision.

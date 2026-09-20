@@ -30,6 +30,19 @@ class Obligation(BaseModel):
     label: str
 
 
+class RelatedLaw(BaseModel):
+    """An adjacent law that a covered fact pattern predictably triggers but that is deliberately NOT in
+    the corpus (tracker §7.10). Human-authored and human-gated, like every other metadata field: the
+    memo surfaces it as a fixed pointer, never as model prose, because the prompts forbid the model from
+    naming laws outside the retrieved excerpts. It says such a law exists and may bear on the situation;
+    it never states what that law requires or applies it to the user's facts."""
+
+    name: str
+    citation: str
+    why: str  # one hedged line: why this held law's fact pattern touches it
+    retrieved_on: date
+
+
 class LawMetadata(BaseModel):
     """Law-level metadata — the human-authored source of truth (SPEC §4).
     The loader flattens this into Chroma-safe chunk metadata (SPEC §6)."""
@@ -52,6 +65,9 @@ class LawMetadata(BaseModel):
     cure_period: str | None
     private_right_of_action: bool
     key_obligations: list[Obligation] = []
+    # Adjacent, deliberately-out-of-corpus laws this one's fact pattern touches (tracker §7.10).
+    # Optional and defaulted: every pre-existing record validates unchanged.
+    related_laws: list[RelatedLaw] = []
     source_url: str
     source_page: str | None = None
     retrieved_on: date

@@ -102,10 +102,24 @@ class DeadlineItem(BaseModel):
     law: str
 
 
+class AdjacentLaw(BaseModel):
+    """A law OUTSIDE the corpus that an in-scope law's fact pattern touches (tracker §7.10). Built
+    deterministically from human-authored `LawMetadata.related_laws`, never by the LLM. `triggered_by`
+    names the in-scope law that raised it, so the reader can see why it appeared."""
+
+    name: str
+    citation: str
+    why: str
+    triggered_by: list[str] = []
+
+
 class ComplianceMemo(BaseModel):
     per_law: list[LawFinding]
     draft_notices: list[DraftNotice] = []
     deadline_checklist: list[DeadlineItem] = []
+    # Set deterministically from corpus metadata (Phase 15, tracker §7.10), never by the LLM.
+    # Defaulted, so every existing fixture and stub memo still validates.
+    adjacent_laws: list[AdjacentLaw] = []
     next_steps: list[str] = []  # condensed, hedged "what to do next" orientation (Phase 4.6)
     disclaimer: str
     # Set deterministically in generate_memo (NOT the LLM), Phase 11. ISO dates. They give the

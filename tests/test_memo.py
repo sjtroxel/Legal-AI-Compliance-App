@@ -13,7 +13,7 @@ from patchwork_assurance.core.contracts import (
     ScopeResult,
     Situation,
 )
-from patchwork_assurance.core.corpus.metadata import EffectiveDate, LawMetadata
+from patchwork_assurance.core.corpus.metadata import EffectiveDate, LawMetadata, RelatedLaw
 from patchwork_assurance.core.llm import StubLLM
 from patchwork_assurance.core.memo import generate_memo
 from patchwork_assurance.core.prompts import DISCLAIMER
@@ -404,3 +404,99 @@ def test_retrieve_per_law_pins_key_obligation_sections():
     got = {c.section_number for c in buckets["tx-traiga"]}
     assert "552.056" in got  # pinned in despite being missed by semantic top-k
     assert "553.054" in got  # the semantic hit is preserved, not replaced
+
+
+# ---- Phase 15: adjacent laws (tracker §7.10) — deterministic, never LLM-authored ----
+
+
+def _law_with_related(law_id, short_name, jur, related):
+    return LawMetadata.model_construct(
+        law_id=law_id,
+        short_name=short_name,
+        jurisdiction=jur,
+        operative_standard="",
+        regulated_roles=["deployer"],
+        scope_domains=["employment"],
+        enforcement_authority="AG",
+        key_obligations=[],
+        effective_dates=[EffectiveDate(date=date(2026, 1, 1), applies_to="all")],
+        related_laws=related,
+    )
+
+
+_BIPA = RelatedLaw(
+    name="Illinois BIPA",
+    citation="740 ILCS 14",
+    why="Biometric identifiers are regulated separately.",
+    retrieved_on=date(2026, 9, 20),
+)
+_AB1405 = RelatedLaw(
+    name="California AI auditor registration (AB 1405)",
+    citation="Cal. Gov. Code § 11549.80 et seq.",
+    why="Who may perform a compliance audit may be affected.",
+    retrieved_on=date(2026, 9, 20),
+)
+
+
+def _scope(law_id, short_name, jur, in_scope):
+    return ScopeResult(
+        law_id=law_id, short_name=short_name, jurisdiction=jur, in_scope=in_scope, reason="."
+    )
+
+
+def test_adjacent_laws_surface_from_metadata_for_in_scope_laws():
+    law = _law_with_related("il-aivia", "IL AIVIA", "IL", [_BIPA])
+    memo = generate_memo(
+        Situation(jurisdictions=["IL"], decision_domains=["employment"], roles=["deployer"]),
+        [_scope("il-aivia", "IL AIVIA", "IL", "yes")],
+        _StubRetriever([CHUNK]),
+        StubLLM(structured=CANNED_MEMO),
+        [law],
+    )
+    assert [a.citation for a in memo.adjacent_laws] == ["740 ILCS 14"]
+    assert memo.adjacent_laws[0].triggered_by == ["IL AIVIA"]
+
+
+def test_adjacent_laws_deduplicate_across_laws_that_share_one():
+    """Both California regimes point at AB 1405; it must appear once, crediting both."""
+    laws = [
+        _law_with_related("ca-feha-ads", "CA FEHA ADS", "CA", [_AB1405]),
+        _law_with_related("ca-ccpa-admt", "CA CCPA ADMT", "CA", [_AB1405]),
+    ]
+    memo = generate_memo(
+        Situation(jurisdictions=["CA"], decision_domains=["employment"], roles=["deployer"]),
+        [
+            _scope("ca-feha-ads", "CA FEHA ADS", "CA", "yes"),
+            _scope("ca-ccpa-admt", "CA CCPA ADMT", "CA", "uncertain"),
+        ],
+        _StubRetriever([CHUNK]),
+        StubLLM(structured=CANNED_MEMO),
+        laws,
+    )
+    assert len(memo.adjacent_laws) == 1
+    assert memo.adjacent_laws[0].triggered_by == ["CA FEHA ADS", "CA CCPA ADMT"]
+
+
+def test_adjacent_laws_ignore_out_of_scope_laws():
+    """An adjacent law rides on an in-scope trigger only — a law screened out raises nothing."""
+    law = _law_with_related("il-aivia", "IL AIVIA", "IL", [_BIPA])
+    memo = generate_memo(
+        Situation(jurisdictions=["CO"], decision_domains=["employment"], roles=["deployer"]),
+        [_scope("il-aivia", "IL AIVIA", "IL", "no")],
+        _StubRetriever([CHUNK]),
+        StubLLM(structured=CANNED_MEMO),
+        [law],
+    )
+    assert memo.adjacent_laws == []
+
+
+def test_adjacent_laws_absent_for_records_without_related_laws():
+    """Back-compat: the 8 corpus records with no related_laws must behave exactly as before."""
+    memo = generate_memo(
+        CT_SITUATION,
+        CT_IN_SCOPE,
+        _StubRetriever([CHUNK]),
+        StubLLM(structured=CANNED_MEMO),
+        [_ct_law()],
+    )
+    assert memo.adjacent_laws == []

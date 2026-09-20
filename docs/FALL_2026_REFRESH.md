@@ -1,4 +1,20 @@
-# Fall 2026 refresh — handoff brief (START HERE)
+# Fall 2026 refresh — handoff brief (SUPERSEDED)
+
+> **THE REFRESH IS DONE — Phase 15 ran and closed on 2026-09-20, the same day this brief was written.**
+> This file is kept as the record of what the pass started from. It is **no longer the plan**, and its
+> section 3 definition of done was superseded by the one he approved.
+>
+> **Read instead:** `docs/roadmap/phase-15-fall-2026-refresh.md` (the scope doc, its §8/§9 as-built, and
+> the open decisions), then `docs/CORPUS_TRACKER.md` **§7.9** (the triage record) and **§7.10** (the
+> adopted rubric amendment).
+>
+> **Outcome in one line: zero corpus adds.** No enacted state law inside the thesis in the Aug-Sept
+> window. Two live threads carried forward, both in the scope doc: **CA SB 947** awaiting the Governor
+> by **2026-09-30**, and the **CT SB 5 status flip on 2026-10-01**.
+>
+> **Two things in this brief are wrong and were corrected during the pass.** Its §2 says the 2026-10-01
+> CT tranche is "Sec. 7-12"; it is **Sec. 7-14** (Sec. 13-14 carry the date in their body text, not
+> their headings). Its §5 lists four leads as untriaged; **all four are now OUT** at §7.9.
 
 Written 2026-09-20 from `job-search-headquarters`, **before any refresh work began**, so that a cold
 session in this repo starts from the repo's own machinery instead of re-deriving it. Everything in
