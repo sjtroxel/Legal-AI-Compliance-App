@@ -43,6 +43,17 @@ Promote into `ROADMAP.md` §6 with its own doc only when actually started.
   that point.
 - **True cross-domain theme sync** — landing/app dark-mode sync is OS-`prefers-color-scheme` only
   (Streamlit has no programmatic theme API). Revisit only if Streamlit ships one. Not actionable now.
+- **Chat shows a "Sources:" list under an out-of-corpus refusal** (found 2026-09-23, ai-tools-wide-angle
+  session 2). Asked "What does Virginia's AI law require of employers?", the live Chat tab refused
+  correctly, then listed 7 citations (IL 775 ILCS 5/2-101, 2-102, 820 ILCS 42/5; TX 553.052; NYC 20-871;
+  CT Sec. 17, Sec. 4) that support nothing in the reply. Retrieval results appear to be displayed
+  regardless of whether the answer used them; a refusal ends up looking grounded. Likely fix: suppress
+  the list when the answer is a refusal, or show only sources the answer actually cites.
+- **`corpus/ca-ccpa-admt.md` §7221(b) (line ~91) reads like a paraphrase, not regulation text** (found
+  2026-09-23, same session): "in certain enumerated circumstances (for example, where ...)". The file is
+  labelled "(Excerpt)", which covers omission, not rewording. **Unverified against the source PDF** —
+  check the CPPA text; if it is a summary, replace with the verbatim subsection. Not a Phase 15 miss:
+  Phase 15 was a currency pass.
 
 ## 3. Repo housekeeping (post-launch cleanup)
 

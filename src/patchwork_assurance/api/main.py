@@ -34,9 +34,10 @@ from patchwork_assurance.core.vectorstore import ChromaVectorStore
 async def lifespan(app: FastAPI):
     embedder = FastEmbedEmbedder()
     store = ChromaVectorStore(settings.chroma_path, embedder.model_name)
-    # The Chroma index is git-ignored, so a fresh deploy boots with an empty collection. Build it
-    # from the committed corpus on first boot; idempotent (deterministic chunk IDs, skip when present)
-    # so an existing local index is left untouched. A 2-statute corpus indexes in seconds.
+    # The deployed image ships with the index already built (Dockerfile), so this is a fallback for a
+    # fresh local checkout, where the git-ignored index starts empty. Idempotent (deterministic chunk
+    # IDs, skip when present). Building here leaves the process at its memory high-water mark (~1.35
+    # GB measured 2026-10-04, vs ~0.35 GB when the index is loaded from disk).
     if store.count() == 0:
         n = load_corpus(Path(settings.corpus_path), store, embedder)
         print(f"[startup] built corpus index: {n} chunks ({store.count()} total).")

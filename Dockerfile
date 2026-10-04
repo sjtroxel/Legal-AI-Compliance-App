@@ -17,9 +17,17 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy the whole repo first: hatchling needs the source tree (src/ layout) to build the wheel, and the
-# api needs the committed corpus/ at runtime to build the Chroma index on first boot.
+# index build below needs the committed corpus/.
 COPY . .
 RUN pip install --no-cache-dir .
+
+# Build the Chroma index into the image, through the same core loader the api would use (rag.md: one
+# path). Embedding the whole corpus leaves the process at its memory high-water mark (measured
+# 2026-10-04: ~1.35 GB after the build vs ~0.35 GB without it), and Railway bills running memory 24/7
+# while builds are free. Built here, the api boots, finds the collection populated, and skips the
+# build. This also caches the BGE-small model in the image (/tmp/fastembed_cache), so boot downloads
+# nothing.
+RUN python -m patchwork_assurance.core.corpus.build
 
 # Default command is the api (the ui service overrides it). The script runs in a shell so $PORT
 # expands even when Railway exec's the start command directly. See bin/start-*.sh.

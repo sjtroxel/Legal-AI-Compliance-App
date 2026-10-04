@@ -24,9 +24,9 @@ dockerfilePath = "Dockerfile"
 # "--port $PORT" fails to parse). See bin/start-api.sh.
 startCommand = "sh bin/start-api.sh"
 healthcheckPath = "/health"
-# First boot downloads the BGE-small embedding model (~130MB) and builds the Chroma index from the
-# committed corpus before the app serves. Give the health check a generous window so that one-time
-# startup work doesn't fail the deploy.
+# The image ships with the BGE-small model cached and the Chroma index already built (see the
+# Dockerfile), so boot is fast. The generous window stays for the fallback: if the index were ever
+# missing, the api builds it on boot before serving (and then idles at ~1.35 GB until restarted).
 healthcheckTimeout = 300
 restartPolicyType = "ON_FAILURE"
 restartPolicyMaxRetries = 3
